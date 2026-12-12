@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SIM 卡外形，晶片位置挖空，裡面一個鑰匙孔。 -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFF"
+        android:fillType="evenOdd"
+        android:pathData="M41,30 H61 L70,39 V75 Q70,78 67,78 H41 Q38,78 38,75 V33 Q38,30 41,30 Z M45,48 H63 Q65,48 65,50 V68 Q65,70 63,70 H45 Q43,70 43,68 V50 Q43,48 45,48 Z" />
+    <path
+        android:fillColor="#FFFFFF"
+        android:pathData="M54,52.5 A3.5,3.5 0 1,1 53.99,52.5 Z M52.4,58 H55.6 L56.4,65.5 H51.6 Z" />
+</vector>

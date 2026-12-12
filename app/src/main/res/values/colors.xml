@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="icon_background">#0B57D0</color>
+    <color name="verdict_good">#1B7F3B</color>
+    <color name="verdict_bad">#B3261E</color>
+    <color name="verdict_unknown">#8A6100</color>
+</resources>

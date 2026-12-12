@@ -1,0 +1,59 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="status_no_shizuku">Shizuku 沒有在執行。請先安裝並啟動 Shizuku，再回到這裡。</string>
+    <string name="status_old_shizuku">這個 Shizuku 太舊了，請更新到第 11 版以上。</string>
+    <string name="status_need_permission">SUCI Check 還沒有取得 Shizuku 的授權。</string>
+    <string name="status_ready">Shizuku 已就緒（%1$s）。</string>
+    <string name="status_reading">讀取中…</string>
+    <string name="status_error">發生錯誤：%1$s</string>
+    <string name="error_service">讀卡服務沒有啟動。</string>
+
+    <string name="action_retry">重新檢查</string>
+    <string name="action_grant">授權 Shizuku</string>
+    <string name="action_read">讀取 SIM 卡</string>
+    <string name="action_copy">複製報告</string>
+    <string name="copied">已複製</string>
+
+    <string name="slot_title">卡槽 %1$d</string>
+    <string name="slot_title_short">卡槽 %1$d · %2$s</string>
+    <string name="slot_title_named">卡槽 %1$d · %2$s（%3$s）</string>
+    <string name="slot_empty">這個卡槽沒有啟用中的 SIM 卡或 eSIM。</string>
+    <string name="slot_open_failed">無法開啟 USIM：%1$s</string>
+
+    <string name="verdict_encrypted">支援 SUCI 加密（%1$s）</string>
+    <string name="verdict_not_encrypted">不支援 SUCI 加密</string>
+    <string name="verdict_unknown">無法判斷</string>
+    <string name="verdict_no_card">沒有卡</string>
+
+    <string name="explain_by_usim">連上 5G SA 時，用戶識別碼（IMSI）會先加密成 SUCI 再送出。SUCI 由 SIM 卡計算。</string>
+    <string name="explain_by_me">連上 5G SA 時，手機會用卡上的公鑰，把用戶識別碼（IMSI）加密成 SUCI 再送出。手機要支援這個保護方案才會加密。</string>
+    <string name="reason_no_5g_files">這張卡沒有 5G 專用檔案（DF_5GS），用戶識別隱私服務也沒有開啟。連上 5G SA 時，用戶識別碼（IMSI）不會加密。</string>
+    <string name="reason_privacy_off">這張卡有 5G 專用檔案，但用戶識別隱私服務（服務 124）沒有開啟。連上 5G SA 時，用戶識別碼（IMSI）不會加密。</string>
+    <string name="reason_null_scheme">這張卡設定的保護方案是 null scheme。連上 5G SA 時，用戶識別碼（IMSI）不會加密。</string>
+    <string name="reason_no_key">這張卡列了保護方案，卻沒有對應的公鑰。連上 5G SA 時，用戶識別碼（IMSI）不會加密。</string>
+    <string name="reason_ust_unreadable">讀不到 USIM 服務表（EF_UST，%1$s）。</string>
+    <string name="reason_get_identity_failed">這張卡宣告由卡片自己計算 SUCI，但 GET IDENTITY 指令失敗（%1$s）。</string>
+    <string name="reason_calc_info_unreadable">這張卡宣告由手機計算 SUCI，但讀不到 EF_SUCI_Calc_Info（%1$s）。</string>
+
+    <string name="detail_ust">EF_UST：%1$d 位元組</string>
+    <string name="detail_ust_unreadable">EF_UST：讀不到（%1$s）</string>
+    <string name="detail_service">服務 %1$d %2$s：%3$s</string>
+    <string name="service_on">已開啟</string>
+    <string name="service_off">未開啟</string>
+    <string name="detail_df_5gs">DF_5GS：%1$s</string>
+    <string name="detail_routing_indicator">Routing Indicator：%1$s</string>
+    <string name="detail_calc_info">EF_SUCI_Calc_Info：%1$s</string>
+    <string name="detail_calc_info_denied">不開放讀取（%1$s）；由卡片計算 SUCI 時這是正常的</string>
+    <string name="detail_calc_info_readable">方案優先順序 %1$s；公鑰 %2$d 把</string>
+    <string name="detail_get_identity">GET IDENTITY：%1$s，公鑰識別碼 %2$d，%3$s，方案輸出 %4$d 位元組</string>
+    <string name="detail_get_identity_failed">GET IDENTITY：失敗（%1$s）</string>
+    <string name="file_present">存在</string>
+    <string name="file_absent">不存在（%1$s）</string>
+    <string name="file_denied">不開放讀取（%1$s）</string>
+    <string name="file_error">錯誤（%1$s）</string>
+    <string name="scheme_null">null scheme</string>
+    <string name="scheme_other">方案 %1$d</string>
+
+    <string name="report_raw">原始紀錄</string>
+    <string name="footnote">這裡只檢查 SIM 卡本身，而且只送出讀取指令。能不能連上 5G SA，還要看電信業者的網路和資費方案。eSIM 只讀得到目前啟用的那一個。</string>
+</resources>
