@@ -70,8 +70,9 @@ GET IDENTITY is only sent when the card declares services 124 and 125.
 | System | OxygenOS 16.0.10.600, Android 16 |
 | Shizuku | 13.6.0, started with root (KernelSU) |
 
-- Tested in the app: one eSIM and one physical SIM without 5G files. Both were reported as "no SUCI encryption".
-- A 5G SA eSIM with SUCI (Profile A, calculated by the SIM): the same commands were run against the real card from the command line, and the app's decoding is unit-tested with the responses captured then. It has not been tested in the app's own screen yet.
+- Tested in the app, negative case: one eSIM and one physical SIM without 5G files. Both were reported as "no SUCI encryption".
+- Tested in the app, positive case: one 5G SA eSIM, reported as "SUCI encryption: yes (Profile A)", calculated by the SIM.
+- Cards where the phone calculates the SUCI, and Profile B cards, were not available. Those paths only have unit tests.
 - Shizuku started with adb has not been tested. On a rooted phone, the same calls work when run as the shell user (uid 2000), but that is not a real adb environment.
 - The telephony service interface can differ between Android versions. The code targets the signatures used since Android 13 and has only been run on Android 16.
 

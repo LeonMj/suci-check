@@ -70,8 +70,9 @@ GET IDENTITY 只在卡片宣告了服務 124 和 125 時才送。
 | 系統 | OxygenOS 16.0.10.600，Android 16 |
 | Shizuku | 13.6.0，root 啟動（KernelSU） |
 
-- 在 App 裡實測過：沒有 5G 檔案的 eSIM 一張、實體 SIM 卡一張，兩張都判定「不支援 SUCI 加密」。
-- 支援 SUCI 的 5G SA eSIM（Profile A，由 SIM 卡計算）：同一組指令在命令列對真卡跑過，App 的判讀拿當時的卡片回應寫成單元測試。還沒在 App 畫面上實測。
+- 在 App 裡實測過「不支援」：沒有 5G 檔案的 eSIM 一張、實體 SIM 卡一張，兩張都判定「不支援 SUCI 加密」。
+- 在 App 裡實測過「支援」：一張 5G SA eSIM，判定「支援 SUCI 加密（Profile A）」，由 SIM 卡計算。
+- 「由手機計算」和 Profile B 的卡手邊沒有，只有單元測試。
 - adb 啟動的 Shizuku 還沒實測。在有 root 的手機上改用 shell 身分（uid 2000）執行同樣的呼叫可以讀卡，但那不是真正的 adb 環境。
 - 電話服務的介面每個 Android 版本可能不同。這裡對的是 Android 13 以後的簽章，只在 Android 16 上跑過。
 
