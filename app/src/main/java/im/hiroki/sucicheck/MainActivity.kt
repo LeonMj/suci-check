@@ -1,34 +1,38 @@
 package im.hiroki.sucicheck
 
-import android.app.Activity
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.ComponentName
 import android.content.ServiceConnection
 import android.content.pm.PackageManager
-import android.graphics.Typeface
 import android.os.Bundle
 import android.os.IBinder
 import android.telephony.SubscriptionManager
 import android.telephony.TelephonyManager
 import android.view.View
-import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
-import android.widget.Toast
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import com.google.android.material.button.MaterialButton
+import com.google.android.material.color.MaterialColors
 import im.hiroki.sucicheck.core.ApduChannel
 import im.hiroki.sucicheck.core.CardProbe
 import im.hiroki.sucicheck.core.Verdict
 import rikka.shizuku.Shizuku
 import java.io.IOException
 
-class MainActivity : Activity() {
+class MainActivity : AppCompatActivity() {
 
     private enum class State { NO_SHIZUKU, OLD_SHIZUKU, NEED_PERMISSION, READY }
 
     private lateinit var statusView: TextView
-    private lateinit var actionButton: Button
-    private lateinit var copyButton: Button
+    private lateinit var actionButton: MaterialButton
+    private lateinit var copyButton: MaterialButton
+    private lateinit var progressView: View
     private lateinit var resultsView: LinearLayout
     private lateinit var formatter: ReportFormatter
 
@@ -85,13 +89,23 @@ class MainActivity : Activity() {
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
+        // 除錯版可以用 --es theme light|dark 只替這個 App 指定深淺色，截圖驗證用。
+        if (BuildConfig.DEBUG) {
+            when (intent?.getStringExtra("theme")) {
+                "light" -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+                "dark" -> AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_YES)
+            }
+        }
         super.onCreate(savedInstanceState)
+        enableEdgeToEdge()
         setContentView(R.layout.activity_main)
+        applySystemBarInsets()
         formatter = ReportFormatter(this)
         statusView = findViewById(R.id.status)
         actionButton = findViewById(R.id.action)
         copyButton = findViewById(R.id.copy)
         resultsView = findViewById(R.id.results)
+        progressView = findViewById(R.id.progress)
 
         actionButton.setOnClickListener { onAction() }
         copyButton.setOnClickListener { copyReport() }
@@ -134,7 +148,25 @@ class MainActivity : Activity() {
         State.NO_SHIZUKU
     }
 
+    /** 畫面延伸到系統列底下：標題列讓出狀態列，內容讓出導覽列和螢幕缺口。 */
+    private fun applySystemBarInsets() {
+        val appBar = findViewById<View>(R.id.app_bar)
+        val content = findViewById<View>(R.id.content)
+        val left = content.paddingLeft
+        val right = content.paddingRight
+        val bottom = content.paddingBottom
+        ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.root)) { _, insets ->
+            val bars = insets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout(),
+            )
+            appBar.setPadding(bars.left, bars.top, bars.right, 0)
+            content.setPadding(left + bars.left, content.paddingTop, right + bars.right, bottom + bars.bottom)
+            insets
+        }
+    }
+
     private fun refresh() {
+        progressView.visibility = if (reading) View.VISIBLE else View.INVISIBLE
         if (reading) {
             statusView.setText(R.string.status_reading)
             actionButton.isEnabled = false
@@ -246,48 +278,43 @@ class MainActivity : Activity() {
     private fun show(outcomes: List<SlotOutcome>, uid: Int) {
         resultsView.removeAllViews()
         for (outcome in outcomes) {
-            resultsView.addView(text(formatter.title(outcome.slot), 15f, top = 24))
-            val verdict = text(formatter.verdict(outcome), 22f, top = 4, bold = true)
-            verdict.setTextColor(getColor(verdictColor(outcome)))
-            resultsView.addView(verdict)
-            val explanation = formatter.explanation(outcome)
-            if (explanation.isNotEmpty()) resultsView.addView(text(explanation, 16f, top = 8))
-            val result = outcome.result ?: continue
-            val details = text(formatter.details(result), 13f, top = 12)
-            details.typeface = Typeface.MONOSPACE
-            details.setTextIsSelectable(true)
-            resultsView.addView(details)
+            val card = layoutInflater.inflate(R.layout.item_slot, resultsView, false)
+            card.findViewById<TextView>(R.id.slot_title).text = formatter.title(outcome.slot)
+            val verdict = card.findViewById<TextView>(R.id.slot_verdict)
+            verdict.text = formatter.verdict(outcome)
+            verdict.setTextColor(verdictColor(outcome))
+            val explanation = card.findViewById<TextView>(R.id.slot_explanation)
+            explanation.text = formatter.explanation(outcome)
+            explanation.visibility = if (explanation.text.isEmpty()) View.GONE else View.VISIBLE
+            val result = outcome.result
+            val details = card.findViewById<TextView>(R.id.slot_details)
+            val divider = card.findViewById<View>(R.id.slot_divider)
+            if (result == null) {
+                details.visibility = View.GONE
+                divider.visibility = View.GONE
+            } else {
+                details.text = formatter.details(result)
+            }
+            resultsView.addView(card)
         }
         lastReport = formatter.report(outcomes, uid)
         copyButton.visibility = View.VISIBLE
     }
 
+    /** 結論的顏色：不支援用主題的錯誤色，其餘兩種用固定色再往主題色調和。 */
     private fun verdictColor(outcome: SlotOutcome): Int = when (outcome.result?.verdict) {
-        Verdict.ENCRYPTED_BY_USIM, Verdict.ENCRYPTED_BY_ME -> R.color.verdict_good
-        Verdict.NOT_ENCRYPTED -> R.color.verdict_bad
-        else -> R.color.verdict_unknown
-    }
-
-    private fun text(content: String, sizeSp: Float, top: Int, bold: Boolean = false): TextView {
-        val view = TextView(this)
-        view.text = content
-        view.textSize = sizeSp
-        if (bold) view.setTypeface(view.typeface, Typeface.BOLD)
-        view.setLineSpacing(0f, 1.2f)
-        val params = LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT,
-            LinearLayout.LayoutParams.WRAP_CONTENT,
-        )
-        params.topMargin = (top * resources.displayMetrics.density).toInt()
-        view.layoutParams = params
-        return view
+        Verdict.ENCRYPTED_BY_USIM, Verdict.ENCRYPTED_BY_ME ->
+            MaterialColors.harmonizeWithPrimary(this, getColor(R.color.verdict_good))
+        Verdict.NOT_ENCRYPTED ->
+            MaterialColors.getColor(this, androidx.appcompat.R.attr.colorError, getColor(R.color.verdict_bad))
+        else -> MaterialColors.harmonizeWithPrimary(this, getColor(R.color.verdict_unknown))
     }
 
     private fun copyReport() {
         val report = lastReport ?: return
+        // Android 13 起系統自己會顯示「已複製」，不用再跳提示。
         getSystemService(ClipboardManager::class.java)
             .setPrimaryClip(ClipData.newPlainText("SUCI Check", report))
-        Toast.makeText(this, R.string.copied, Toast.LENGTH_SHORT).show()
     }
 
     private fun showError(message: String) {

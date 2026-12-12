@@ -14,7 +14,6 @@
     <string name="action_grant">Allow Shizuku</string>
     <string name="action_read">Read SIM cards</string>
     <string name="action_copy">Copy report</string>
-    <string name="copied">Copied</string>
 
     <string name="slot_title">Slot %1$d</string>
     <string name="slot_title_short">Slot %1$d · %2$s</string>
