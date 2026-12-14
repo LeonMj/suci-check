@@ -1,6 +1,8 @@
 package im.hiroki.sucicheck
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
 import android.os.Parcel
 import android.os.Process
 import android.system.ErrnoException
@@ -19,6 +21,26 @@ class CardReaderService() : ICardReader.Stub() {
     @Suppress("unused", "UNUSED_PARAMETER")
     constructor(context: Context) : this()
 
+    /** 主執行緒降成 shell 了沒有；沒有的話 binder 執行緒也不降（自己是 shell、系統服務看到 root，套件名稱會對不上）。 */
+    @Volatile
+    private var processDropped = false
+
+    init {
+        // binder 驅動拿主執行緒的身分當呼叫端 uid，所以先降主執行緒。Shizuku 在主執行緒建構這個服務。
+        if (Os.gettid() == Os.getpid()) {
+            processDropped = dropThread()
+        } else {
+            Looper.getMainLooper()?.let { main ->
+                val done = java.util.concurrent.CountDownLatch(1)
+                Handler(main).post {
+                    processDropped = dropThread()
+                    done.countDown()
+                }
+                done.await(2, java.util.concurrent.TimeUnit.SECONDS)
+            }
+        }
+    }
+
     private var bridge: TelephonyBridge? = null
     private var subId = -1
     private var channel = -1
@@ -31,19 +53,24 @@ class CardReaderService() : ICardReader.Stub() {
     override fun uid(): Int = Process.myUid()
 
     /**
-     * Shizuku 是 root 時，每個呼叫進來先把接手的 binder 執行緒降成 shell（gid、uid 2000，換了回不去）。
-     * 讀卡用 shell 身分就做得到，用不著 root。Android 的 setuid 只改呼叫的那條執行緒，所以每條執行緒自己降。
-     * Java 沒有 setgroups，補充群組留著原本的；降不了就照舊用 root 讀。
+     * Shizuku 是 root 時，讀卡改用 shell 身分（gid、uid 2000，換了回不去），讀卡用不著 root。
+     * Android 的 setuid 只改呼叫的那條執行緒：主執行緒在建構時降（系統服務看到的呼叫端身分跟著它），
+     * 每條 binder 執行緒在呼叫進來時自己降。Java 沒有 setgroups，補充群組留著原本的；主執行緒降不了就整個照舊用 root。
      */
     override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
-        if (Os.getuid() == Process.ROOT_UID) {
-            try {
-                Os.setgid(Process.SHELL_UID)
-                Os.setuid(Process.SHELL_UID)
-            } catch (_: ErrnoException) {
-            }
-        }
+        if (processDropped) dropThread()
         return super.onTransact(code, data, reply, flags)
+    }
+
+    private fun dropThread(): Boolean {
+        if (Os.getuid() != Process.ROOT_UID) return Os.getuid() == Process.SHELL_UID
+        return try {
+            Os.setgid(Process.SHELL_UID)
+            Os.setuid(Process.SHELL_UID)
+            true
+        } catch (_: ErrnoException) {
+            false
+        }
     }
 
     @Synchronized
