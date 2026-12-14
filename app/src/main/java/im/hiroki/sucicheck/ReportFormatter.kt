@@ -60,6 +60,11 @@ class ReportFormatter(private val context: Context) {
                     context.getString(R.string.reason_get_identity_failed, result.getIdentitySw.orEmpty())
                 Reason.CALC_INFO_UNREADABLE ->
                     context.getString(R.string.reason_calc_info_unreadable, result.calcInfoSw)
+                Reason.INCONSISTENT_SERVICES -> context.getString(R.string.reason_inconsistent_services)
+                Reason.UNVERIFIED_SCHEME -> context.getString(R.string.reason_unverified_scheme, result.scheme ?: -1)
+                Reason.INVALID_SCHEME_OUTPUT ->
+                    context.getString(R.string.reason_invalid_output, schemeName(result.scheme ?: -1))
+                Reason.KEY_MISMATCH -> context.getString(R.string.reason_key_mismatch, schemeName(result.scheme ?: -1))
                 Reason.NONE -> ""
             }
         }

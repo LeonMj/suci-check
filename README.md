@@ -30,10 +30,14 @@ GET IDENTITY 只在卡片宣告了服務 124 和 125 時才送。
 
 | 結果 | 條件 |
 |---|---|
-| 支援 SUCI 加密，由 SIM 卡計算 | 服務 124、125 都開，GET IDENTITY 回的保護方案是 Profile A 或 Profile B |
-| 支援 SUCI 加密，由手機計算 | 服務 124 開、125 沒開，EF_SUCI_Calc_Info 第一順位的方案不是 null scheme，而且卡上有公鑰 |
-| 不支援 SUCI 加密 | 服務 124 沒開；或保護方案是 null scheme；或卡上沒有公鑰 |
-| 無法判斷 | 該讀的檔案讀不到，或 GET IDENTITY 失敗 |
+| 支援 SUCI 加密，由 SIM 卡計算 | 服務 124、125 都開，GET IDENTITY 回的保護方案是 Profile A 或 Profile B，而且方案輸出的長度、格式對得上（Profile A 至少 41 位元組；Profile B 至少 42 位元組，02 或 03 開頭） |
+| 支援 SUCI 加密，由手機計算 | 服務 124 開、125 沒開，EF_SUCI_Calc_Info 第一順位的方案是 Profile A 或 Profile B，指到的公鑰存在、長度和格式跟方案對得上 |
+| 不支援 SUCI 加密 | 服務 124 沒開；或保護方案是 null scheme；或列了方案卻沒放公鑰（TS 33.501 6.12.2：這時手機用 null scheme） |
+| 無法判斷 | 該讀的檔案讀不到；GET IDENTITY 失敗；服務 125 開、124 沒開（服務表矛盾）；方案不是 null、Profile A、Profile B；方案輸出或公鑰跟方案對不上 |
+
+檔案照選取回應裡的檔案大小分段讀，每段最多 255 位元組；卡片沒給大小才一次讀到底。
+
+Shizuku 是 root 時，讀卡服務會先把自己降成 shell 身分（uid 2000）再讀。讀卡用不著 root。
 
 「不支援」的意思是：這張卡在 5G SA 上只能用 null scheme，IMSI 不會加密。
 

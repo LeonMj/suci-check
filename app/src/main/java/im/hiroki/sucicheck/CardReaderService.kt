@@ -1,7 +1,10 @@
 package im.hiroki.sucicheck
 
 import android.content.Context
+import android.os.Parcel
 import android.os.Process
+import android.system.ErrnoException
+import android.system.Os
 import android.telephony.IccOpenLogicalChannelResponse
 import im.hiroki.sucicheck.core.Hex
 import kotlin.system.exitProcess
@@ -26,6 +29,22 @@ class CardReaderService() : ICardReader.Stub() {
     }
 
     override fun uid(): Int = Process.myUid()
+
+    /**
+     * Shizuku 是 root 時，每個呼叫進來先把接手的 binder 執行緒降成 shell（gid、uid 2000，換了回不去）。
+     * 讀卡用 shell 身分就做得到，用不著 root。Android 的 setuid 只改呼叫的那條執行緒，所以每條執行緒自己降。
+     * Java 沒有 setgroups，補充群組留著原本的；降不了就照舊用 root 讀。
+     */
+    override fun onTransact(code: Int, data: Parcel, reply: Parcel?, flags: Int): Boolean {
+        if (Os.getuid() == Process.ROOT_UID) {
+            try {
+                Os.setgid(Process.SHELL_UID)
+                Os.setuid(Process.SHELL_UID)
+            } catch (_: ErrnoException) {
+            }
+        }
+        return super.onTransact(code, data, reply, flags)
+    }
 
     @Synchronized
     override fun open(subId: Int, aid: String): String = try {

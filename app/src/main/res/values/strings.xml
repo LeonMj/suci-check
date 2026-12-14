@@ -35,6 +35,10 @@
     <string name="reason_ust_unreadable">The USIM service table (EF_UST) could not be read (%1$s).</string>
     <string name="reason_get_identity_failed">The card says it calculates the SUCI itself, but the GET IDENTITY command failed (%1$s).</string>
     <string name="reason_calc_info_unreadable">The card says the phone calculates the SUCI, but EF_SUCI_Calc_Info could not be read (%1$s).</string>
+    <string name="reason_inconsistent_services">The service table contradicts itself: the card says it calculates the SUCI (service 125) but the subscription identifier privacy service (service 124) is off. What the phone will actually do cannot be told.</string>
+    <string name="reason_unverified_scheme">The protection scheme ID is %1$d, which is not the null scheme, Profile A or Profile B. Whether the identity is encrypted cannot be confirmed.</string>
+    <string name="reason_invalid_output">The card says it uses %1$s, but the length or format of what it returned does not match that scheme. Whether the identity is encrypted cannot be confirmed.</string>
+    <string name="reason_key_mismatch">The preferred protection scheme (%1$s) points to a public key that does not exist or does not match the scheme. The phone cannot calculate a protected SUCI with it, and what it will actually do cannot be told.</string>
 
     <string name="detail_ust">EF_UST: %1$d bytes</string>
     <string name="detail_ust_unreadable">EF_UST: unreadable (%1$s)</string>

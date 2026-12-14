@@ -33,6 +33,10 @@
     <string name="reason_ust_unreadable">讀不到 USIM 服務表（EF_UST，%1$s）。</string>
     <string name="reason_get_identity_failed">這張卡宣告由卡片自己計算 SUCI，但 GET IDENTITY 指令失敗（%1$s）。</string>
     <string name="reason_calc_info_unreadable">這張卡宣告由手機計算 SUCI，但讀不到 EF_SUCI_Calc_Info（%1$s）。</string>
+    <string name="reason_inconsistent_services">服務表自己矛盾：宣告由 SIM 卡計算 SUCI（服務 125），卻沒有開用戶識別隱私服務（服務 124）。手機實際會怎麼做說不準。</string>
+    <string name="reason_unverified_scheme">保護方案編號是 %1$d，不是 null scheme、Profile A、Profile B 其中之一，確認不了有沒有加密。</string>
+    <string name="reason_invalid_output">卡片說用 %1$s 算 SUCI，回傳內容的長度或格式卻對不上這個方案，確認不了有沒有加密。</string>
+    <string name="reason_key_mismatch">優先使用的保護方案（%1$s）指到的公鑰不存在，或格式跟方案對不上。手機算不出加密的 SUCI，實際會怎麼做說不準。</string>
 
     <string name="detail_ust">EF_UST：%1$d 位元組</string>
     <string name="detail_ust_unreadable">EF_UST：讀不到（%1$s）</string>

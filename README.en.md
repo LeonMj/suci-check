@@ -30,10 +30,14 @@ GET IDENTITY is only sent when the card declares services 124 and 125.
 
 | Verdict | Condition |
 |---|---|
-| SUCI encryption, calculated by the SIM | Services 124 and 125 are on, and GET IDENTITY returns Profile A or Profile B |
-| SUCI encryption, calculated by the phone | Service 124 is on and 125 is off, the first scheme in EF_SUCI_Calc_Info is not the null scheme, and the card holds a public key |
-| No SUCI encryption | Service 124 is off, or the protection scheme is the null scheme, or the card holds no public key |
-| Could not tell | A required file could not be read, or GET IDENTITY failed |
+| SUCI encryption, calculated by the SIM | Services 124 and 125 are on, GET IDENTITY returns Profile A or Profile B, and the scheme output has the right length and format (Profile A: at least 41 bytes; Profile B: at least 42 bytes, starting with 02 or 03) |
+| SUCI encryption, calculated by the phone | Service 124 is on and 125 is off, the first scheme in EF_SUCI_Calc_Info is Profile A or Profile B, and the public key it points to exists and matches the scheme in length and format |
+| No SUCI encryption | Service 124 is off, or the protection scheme is the null scheme, or a scheme is listed but no public key is stored (TS 33.501 6.12.2: the phone then uses the null scheme) |
+| Could not tell | A required file could not be read; GET IDENTITY failed; service 125 is on but 124 is off (the service table contradicts itself); the scheme is not null, Profile A or Profile B; or the scheme output or public key does not match the scheme |
+
+Files are read in chunks of at most 255 bytes, using the file size from the select response. Only when the card gives no size is the file read in one go.
+
+When Shizuku runs as root, the card reader service first drops itself to the shell identity (uid 2000). Reading the card does not need root.
 
 "No SUCI encryption" means this card can only use the null scheme on 5G SA, so the IMSI is sent unencrypted.
 
